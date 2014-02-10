@@ -54,12 +54,18 @@ $TorqueDoc::paramType[$TorqueDoc::numParamTypes ++] = "vector2I";
 $TorqueDoc::paramType[$TorqueDoc::numParamTypes ++] = "vector3F";
 $TorqueDoc::paramType[$TorqueDoc::numParamTypes ++] = "vector3I";
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagAuthor(%this,%value)
 {
 	%html = "<dd>" @ %value @ "</dd>";
 	return %html;
 }
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagDeprecated(%this,%value)
 {
 	//mark it as private - we don't want people using this
@@ -72,12 +78,18 @@ function TorqueDoc::generateHTML_tagDeprecated(%this,%value)
 }
 
 //The desc tag isn't actually a tag - it's the description.
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagDesc(%this,%value)
 {
 	%html = "<p>" @ %value @ "</p>";
 	return %html;
 }
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagLink(%this,%value)
 {
 	%url = getField(%value,0);
@@ -88,6 +100,9 @@ function TorqueDoc::generateHTML_tagLink(%this,%value)
 	return %html;
 }
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagParam(%this,%value)
 {
 	%param = getField(%value,0);
@@ -126,6 +141,9 @@ function TorqueDoc::generateHTML_tagParam(%this,%value)
 	return %html;
 }
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagPrivate(%this,%value)
 {
 	%this.private[%this.functionName] = true;
@@ -141,6 +159,9 @@ function TorqueDoc::generateHTML_tagPrivate(%this,%value)
 	return %html;
 }
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagReturn(%this,%value)
 {
 	%type = getField(%value,0);
@@ -165,6 +186,9 @@ function TorqueDoc::generateHTML_tagReturn(%this,%value)
 	return %html;
 }
 
+//@param	string value	The value of the tag.
+//@return	string	The complete HTML for the tag.
+//@private
 function TorqueDoc::generateHTML_tagSee(%this,%value)
 {
 	%anchor = strReplace(%value,"::","_SCOPE_");
