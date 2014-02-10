@@ -4,6 +4,7 @@ $TorqueDoc::Error::None = 1;
 
 //Creates documentation of functions in TorqueScript files and exports it as an HTML page.
 //@param	string mask	A mask specifying one or more files. You may use the * wildcard.
+//@private
 function TorqueDoc::parse(%this,%mask)
 {
 	%this.numFunctions = 0;
@@ -18,7 +19,6 @@ function TorqueDoc::parse(%this,%mask)
 }
 
 //Parses a specific file and outputs HTML.
-//
 //@param	string file	A specific filepath.
 //@see	TorqueDoc::parse
 //@private
@@ -145,6 +145,7 @@ function TorqueDoc::parseFunctionDeclaration(%this,%dec)
 //@param	string value	The value is then parsed by TorqueDoc::generateHTML_tag[%tag].
 //@return	int	Returns error code, or 0 if no error.
 //@see	TorqueDoc::parseFile
+//@private
 function TorqueDoc::includeTag(%this,%tag,%value)
 {
 	if(!isFunction("TorqueDoc","generateHTML_tag" @ %tag))
@@ -295,13 +296,53 @@ function TorqueDoc::generateHTML_function(%this)
 	return %html;
 }
 
-//high there
-function stuff::test(%blah,%ugh)
+//Creates HTML for the navigation bar.
+//@return	string	The complete navbar HTML.
+//@private
+function TorqueDoc::generateHTML_navBar(%this)
 {
+	%sorter = new GuiTextListCtrl();
 
+	%html = "<div id=\"navigation\">\n<header>" @ %this.projectTitle @ "</header>"
+		NL "<section id=\"navigationWrapper\">"
+		NL "<select id=\"navigationSelect\" onchange=\"location = this.options[this.selectedIndex].value;\">"
+		NL "<option disabled>PUBLIC FUNCTIONS</option>";
+
+	for(%i = 0; %i < %this.numFunctions; %i ++)
+		%sorter.addRow(%i,%this.functionName[%i]);
+	%sorter.sort(0,0);
+	for(%i = %sorter.rowCount() - 1; %i >= 0; %i --)
+	{
+		%func = %sorter.getRowText(%i);
+		if(!%this.private[%func])
+		{
+			%anchor = strReplace(%func,"::","_SCOPE_");
+			%html = %html NL "<option value=\"#" @ %anchor @ "\">" @ %func @ "</option>";
+			%sorter.removeRow(%i);
+		}
+	}
+	%count = %sorter.rowCount();
+	if(%count > 0)
+	{
+		%html = %html NL "<option disabled></option>"
+			NL "<option disabled>PRIVATE FUNCTIONS</option>";
+
+		for(%i = %count - 1; %i >= 0; %i --)
+		{
+			%func = %sorter.getRowText(%i);
+			%anchor = strReplace(%func,"::","_SCOPE_");
+			%html = %html NL "<option value=\"#" @ %anchor @ "\">" @ %func @ "</option>";
+		}
+	}
+
+	%html = %html NL "</select></section></div>";
+
+	%sorter.delete();
+
+	return %html;
 }
 
-//Creates the HTML header for a TorqueDoc page.
+//Creates the TorqueDoc HTML file.
 //@param	string path	The results will be exported to this file.
 //@private
 function TorqueDoc::writeFile(%this,%path)
@@ -339,43 +380,14 @@ function TorqueDoc::writeHeader(%this)
 //@private
 function TorqueDoc::writeBody(%this)
 {
+	%this.writeFO.writeLine("<body>");
+
+	%navBar = %this.generateHTML_navBar();
+	%this.writeFO.writeLine(%navBar);
+
+	%this.writeFO.writeLine("<main>\n<header>Public Functions</header>");
+	
 	%sorter = new GuiTextListCtrl();
-
-	//NAVIGATION BAR
-	%this.writeFO.writeLine("<body>\n<div id=\"navigation\"><header>TorqueDoc</header>"
-		NL "<section id=\"navigationWrapper\"><div id=\"navigationScroll\"><header style=\"font-size:1em;\">Public Functions</header>");
-
-	for(%i = 0; %i < %this.numFunctions; %i ++)
-		%sorter.addRow(%i,%this.functionName[%i]);
-	%sorter.sort(0,0);
-	for(%i = %sorter.rowCount() - 1; %i >= 0; %i --)
-	{
-		%func = %sorter.getRowText(%i);
-		if(!%this.private[%func])
-		{
-			%anchor = strReplace(%func,"::","_SCOPE_");
-			%this.writeFO.writeLine("<a href=\"#" @ %anchor @ "\"><code>" @ %func @ "</code></a>");
-			%sorter.removeRow(%i);
-		}
-	}
-	%count = %sorter.rowCount();
-	if(%count > 0)
-	{
-		%this.writeFO.writeLine("<br /><br /><header style=\"font-size:1em;\">Private Functions</header>");
-
-		for(%i = %count - 1; %i >= 0; %i --)
-		{
-			%func = %sorter.getRowText(%i);
-			%anchor = strReplace(%func,"::","_SCOPE_");
-			%this.writeFO.writeLine("<a href=\"#" @ %anchor @ "\"><code>" @ %func @ "</code></a>");
-		}
-	}
-
-	//MAIN
-	%this.writeFO.writeLine("<br /><br /><br /><br /><br /><br /><br /><br /><br />ugh wtf</div></section></div>"
-		NL "<main>\n<header>Public Functions</header>");
-
-	%sorter.clear();
 	for(%i = 0; %i < %this.numFunctions; %i ++)
 		%sorter.addRow(%i,%this.functionName[%i]);
 	%sorter.sort(0,0);
@@ -410,6 +422,7 @@ function TorqueDoc::writeBody(%this)
 ///Support Functions
 
 
+//@private
 function SimObject::call(%this,%method,%v0,%v1,%v2,%v3,%v4,%v5,%v6,%v7,%v8,%v9,%v10,%v11,%v12,%v13,%v14,%v15,%v16,%v17)
 {
 	%lastNull = -1;
